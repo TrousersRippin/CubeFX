@@ -40,10 +40,28 @@ CubeFX is a **third-party open-source lighting control system** designed for the
 
 ## Usage
 
-> [!IMPORTANT]
-> This fork has no ready-made firmware files yet, so you need to build it yourself. The original project's [releases](https://github.com/Cp0204/CubeFX/releases/latest) and [web installer](https://play.cuse.eu.org/cubefx) install the original CubeFX, without the changes above.
+### Method 1: OTA Update
 
-### Build
+* Download `CubeFX_ota_v0.1.4.bin` from this fork's [Releases](https://github.com/TrousersRippin/CubeFX/releases/latest) page
+* Connect to the `ZimaCube` AP, the default password is `homecloud`
+* Visit http://172.16.1.1/update in your browser and upload the file. If you already run CubeFX, your light settings are kept
+
+### Method 2: USB-C
+
+* Download `CubeFX_flash_v0.1.4.bin` from the same page
+* Connect the ESP32-C3 using a Type-C data cable
+* Flash it with [esptool](https://github.com/espressif/esptool). This resets the light and WiFi settings:
+
+  ```sh
+  esptool --chip esp32c3 write-flash 0x0 CubeFX_flash_v0.1.4.bin
+  ```
+
+> [!IMPORTANT]
+> The ready-made files use the default password `homecloud`, which is public. The original project's [web installer](https://play.cuse.eu.org/cubefx) installs the original CubeFX, without the changes above.
+
+### Build it yourself
+
+Build from source if you want your own AP password.
 
 1. Install [arduino-cli](https://arduino.github.io/arduino-cli/) and the ESP32 core. I used version 3.0.3:
 
@@ -66,17 +84,11 @@ CubeFX is a **third-party open-source lighting control system** designed for the
    #define AP_PASSWORD "your-password"
    ```
 
-4. Compile. On an Apple silicon Mac, core 3.0.3 also needs Rosetta. The OTA file is `build/cubefx.ino.bin`. It contains your password, so do not share it.
+4. Compile. On an Apple silicon Mac, core 3.0.3 also needs Rosetta. Upload `build/cubefx.ino.bin` as in Method 1. It contains your password, so do not share it.
 
    ```sh
    arduino-cli compile --fqbn esp32:esp32:esp32c3 --output-dir build cubefx
    ```
-
-### Install with an OTA update
-
-* Connect to the `ZimaCube` AP, the default password is `homecloud`
-* Visit http://172.16.1.1/update in your browser
-* Upload `cubefx.ino.bin`. Your light settings are kept
 
 ### Turning the WiFi back on
 
